@@ -1,0 +1,138 @@
+.TH TINYMCP 1 "December 2026" "tinymcp 0.5-c99" "User Commands"
+.SH NAME
+tinymcp \- lightweight C99 Model Context Protocol (MCP 2.0) HTTP server
+.SH SYNOPSIS
+.B tinymcp
+[\fB\-h\fR]
+[\fB\-b\fR \fIbytes\fR]
+[\fB\-d\fR \fIpath\fR]
+[\fB\-i\fR \fIip-addr\fR]
+[\fB\-n\fR \fIname\fR]
+[\fB\-o\fR \fIbytes\fR]
+[\fB\-p\fR \fIport\fR]
+[\fB\-t\fR \fIms\fR]
+[\fB\-v\fR]
+[\fB\-V\fR]
+.SH DESCRIPTION
+.B tinymcp
+is a minimal, multi-threaded HTTP/JSON-RPC 2.0 server written in C99 that implements
+the Model Context Protocol (MCP) versions \fB2026-07-28\fR and \fB2025-11-25\fR.
+.PP
+At startup, it loads tool definitions from JSON files in \fI<base_dir>/tools/*.json\fR
+and executes incoming \fBtools/call\fR requests via POSIX shell scripts
+(\fB/bin/sh\fR).
+Requests are accepted as HTTP \fBPOST\fR to \fB/mcp\fR (or \fB/\fR), with CORS
+support (\fBOPTIONS\fR).
+.SH OPTIONS
+.TP
+.BI \-b " bytes"
+Maximum allowed HTTP request body size in bytes (minimum 1024).
+Default: \fB2097152\fR (2 MiB).
+.TP
+.BI \-d " path"
+Path to the base directory containing the \fItools/\fR and \fIhandlers/\fR subdirectories.
+Default: \fB.\fR
+.TP
+.B \-h
+Display the help message and exit.
+.TP
+.BI \-i " ip-addr"
+IPv4 address to bind and listen on.
+Default: \fB127.0.0.1\fR.
+.TP
+.BI \-n " name"
+Server name reported in MCP \fBinitialize\fR and \fBserver/discover\fR responses.
+Default: \fBtinymcp\fR.
+.TP
+.BI \-o " bytes"
+Maximum output size in bytes per stream (\fIstdout\fR and \fIstderr\fR) produced
+by a tool handler (minimum 1024). If exceeded, the handler process group is terminated
+with \fBSIGTERM\fR.
+Default: \fB1048576\fR (1 MiB).
+.TP
+.BI \-p " port"
+TCP port to listen on (1\-65535). Overrides the \fBPORT\fR environment variable.
+Default: \fB8000\fR.
+.TP
+.BI \-t " ms"
+Execution timeout for tool handlers in milliseconds (100\-3600000).
+Default: \fB15000\fR.
+.TP
+.B \-v
+Verbose mode. Prints the invoked tool names to \fIstderr\fR.
+.TP
+.B \-V
+Very verbose mode. Also prints the tool call argument payload to \fIstderr\fR for debugging.
+.SH ENVIRONMENT
+.TP
+.B PORT
+If set to a valid port number (1\-65535), sets the default listening port unless
+overridden by \fB\-p\fR.
+.TP
+.B ARG_*
+Any pre-existing \fBARG_*\fR environment variables are stripped before executing
+a tool handler, then populated from the top-level keys of the tool's JSON arguments.
+.SH FILES
+.TP
+.I <base_dir>/tools/*.json
+Tool definition files loaded once at startup. Each file must be a JSON object
+containing \fBname\fR, \fBdescription\fR, and \fBinputSchema\fR (plus optional
+\fBtitle\fR, \fBhandler\fR, and \fBannotations\fR).
+Do not define \fBoutputSchema\fR, as \fBtinymcp\fR returns plain text in
+\fIcontent[0].text\fR rather than \fIstructuredContent\fR.
+.TP
+.I <base_dir>/handlers/<name>.sh
+Default handler script path if no custom \fBhandler\fR field is set in the tool JSON.
+Relative \fBhandler\fR paths are resolved against \fI<base_dir>\fR and must not
+contain \fB..\fR.
+.SH HANDLER INTERFACE
+Handlers are executed via \fB/bin/sh\fR \fI<script_path>\fR in their own process group:
+.IP \(bu 2
+\fBInput (stdin):\fR The complete \fBarguments\fR object as compact JSON (or \fB{}\fR).
+.IP \(bu 2
+\fBInput (env):\fR Top-level string, number, boolean, array, and object arguments
+up to 16384 bytes are exported as \fBARG_<NAME>\fR (converted to uppercase snake_case,
+e.g., \fIignoreCase\fR becomes \fBARG_IGNORE_CASE\fR).
+.IP \(bu 2
+\fBOutput:\fR Exit code \fB0\fR returns \fIstdout\fR as text (\fIisError: false\fR).
+A non-zero exit code returns \fIstderr\fR (or \fIstdout\fR if \fIstderr\fR is empty)
+with \fIisError: true\fR.
+.SH PLUGIN SPECIFICATIONS
+See MCP_PLUGIN_SPEC-v2.md
+.SH EXIT STATUS
+Returns \fB0\fR on clean shutdown (\fBSIGINT\fR / \fBSIGTERM\fR) or \fB\-h\fR, and
+\fB1\fR on configuration, plugin loading, or socket errors.
+.SH EXAMPLES
+Start on port 9000 with verbose logging and plugins from \fI/opt/mcp\fR:
+.PP
+.RS
+.nf
+tinymcp -d /opt/mcp -p 9000 -v
+.fi
+.RE
+.PP
+Bind to all interfaces with payload debugging enabled:
+.PP
+.RS
+.nf
+tinymcp -i 0.0.0.0 -V
+.fi
+.RE
+.SH BUGS
+Probably.
+
+.SH AUTHOR
+Written by Manfred Güntner.
+
+.SH REPORTING BUGS
+.UR https://github.com/manfredguentner/shui-tools/issues
+https://github.com/manfredguentner/tinymcp/issues
+.UE
+.SH CREDITS
+JSON parsing and serialization are powered by \fBcJSON\fR, originally authored by
+Dave Gamble and the cJSON contributors.
+.SH COPYRIGHT
+Copyright \(co 2026 Manfred Güntner.
+
+This software is distributed under the MIT License.
+See the LICENSE file for details.
