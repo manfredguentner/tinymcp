@@ -1,0 +1,16 @@
+{
+  "name": "fetch_note",
+  "description": "Liest den vollständigen Inhalt einer spezifischen Notiz aus. Erfordert den exakten Dateinamen (z. B. '20231027120000-notes.txt').",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "description": "Der vollständige Name der Notizdatei im aktuellen Verzeichnis."
+      }
+    },
+    "required": ["filename"],
+    "additionalProperties": false
+  }
+}
+

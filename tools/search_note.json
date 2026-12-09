@@ -1,0 +1,16 @@
+{
+  "name": "search_note",
+  "description": "Durchsucht alle vorhandenen Notizen (*-notes.txt) nach einem bestimmten Begriff. Gibt die Treffer im Format 'Dateiname:Inhalt' zurück.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Der Suchbegriff, nach dem gesucht werden soll."
+      }
+    },
+    "required": ["query"],
+    "additionalProperties": false
+  }
+}
+
