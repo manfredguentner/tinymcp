@@ -1,12 +1,12 @@
 {
   "name": "write_note",
-  "description": "Speichert eine Notiz in einer Datei im aktuellen Verzeichnis. Die Datei erhält automatisch einen Zeitstempel (JahrMonatTagStundeMinuteSekunde-notes.txt) und wird im UTF8-Format gespeichert.",
+  "description": "Saves a note into a file in the current directory. The file automatically receives a timestamp (YearMonthDayHourMinuteSecond-notes.txt) and is saved in UTF-8 format.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "content": {
         "type": "string",
-        "description": "Der Text, der in die Notiz geschrieben werden soll."
+        "description": "The text to be written into the note."
       }
     },
     "required": ["content"],
