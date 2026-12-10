@@ -3,30 +3,30 @@ set -u
 
 # jq required
 
-# 1. Input vom stdin lesen
+# 1. Read input from stdin
 INPUT_JSON=$(cat)
 
-# 2. Dateiname extrahieren
+# 2. Extract filename
 FILENAME=$(echo "$INPUT_JSON" | jq -r '.filename // empty')
 
-# Validierung: Prüfen, ob Dateiname vorhanden ist
+# Validation: Check if filename is present
 if [ -z "$FILENAME" ]; then
-    printf 'Fehler: Das Feld "filename" im Input-JSON ist leer oder fehlt.\n' >&2
+    printf 'Error: The "filename" field in the input JSON is empty or missing.\n' >&2
     exit 1
 fi
 
-# 3. Überprüfen, ob die Datei existiert und lesbar ist
+# 3. Check if the file exists and is readable
 if [ ! -f "$FILENAME" ]; then
-    printf 'Fehler: Die Datei "%s" wurde nicht gefunden.\n' "$FILENAME" >&2
+    printf 'Error: File "%s" not found.\n' "$FILENAME" >&2
     exit 1
 fi
 
-# 4. Inhalt ausgeben
-# Wir geben den Inhalt direkt auf stdout aus (kein JSON, wie gewünscht).
+# 4. Output content
+# We output the content directly to stdout (no JSON, as requested).
 if cat "$FILENAME"; then
     exit 0
 else
-    printf 'Fehler beim Lesen der Datei "%s".\n' "$FILENAME" >&2
+    printf 'Error reading file "%s".\n' "$FILENAME" >&2
     exit 1
 fi
 
