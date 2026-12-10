@@ -88,7 +88,7 @@ int  run_sh_handler(const char *script_path,
                     RunResult *res);
 void free_run_result(RunResult *res);
 
-/* helper funktion (defined in plugin.c) */
+/* helper function (defined in plugin.c) */
 int set_cloexec(int fd);
 
 #endif /* COMMON_H */
