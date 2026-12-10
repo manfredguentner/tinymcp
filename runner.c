@@ -55,13 +55,13 @@ static int set_nonblock(int fd) {
     return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 }
 
-/* Wandelt z.B. ("ARG_", "offset_line") -> "ARG_OFFSET_LINE" */
+/* Converts e.g. ("ARG_", "offset_line") -> "ARG_OFFSET_LINE" */
 static char *make_env_entry(const char *prefix, const char *key, const char *val) {
     size_t plen = strlen(prefix);
     size_t klen = strlen(key);
     size_t vlen = strlen(val);
 
-    /* Worst-case klen*2 für camelCase '_' + '=' + NUL */
+    /* Worst-case klen*2 for camelCase '_' + '=' + NUL */
     char *out = malloc(plen + klen * 2 + 1 + vlen + 1);
     if (!out) return NULL;
 
@@ -255,7 +255,7 @@ int run_sh_handler(const char *script_path,
     }
 
     if (pid == 0) {
-        /* child prozess: async-signal-safe calls exclusively */
+        /* child process: async-signal-safe calls exclusively */
         setpgid(0, 0);
 
         dup2(in_pipe[0], STDIN_FILENO);
@@ -274,7 +274,7 @@ int run_sh_handler(const char *script_path,
         _exit(127);
     }
 
-    /* Parent prozess */
+    /* Parent process */
     close(in_pipe[0]);
     close(out_pipe[1]);
     close(err_pipe[1]);
