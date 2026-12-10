@@ -160,7 +160,7 @@ int load_plugins(const char *base_dir, PluginRegistry *reg) {
         if (!cJSON_IsString(j_name) || !j_name->valuestring[0] ||
             !cJSON_IsString(j_desc) ||
             !cJSON_IsObject(j_schema)) {
-            fprintf(stderr, "[PLUGIN] Ignoring %s: name, description oder inputSchema missing\n", ent->d_name);
+            fprintf(stderr, "[PLUGIN] Ignoring %s: name, description or inputSchema missing\n", ent->d_name);
             cJSON_Delete(def);
             continue;
         }
@@ -185,7 +185,7 @@ int load_plugins(const char *base_dir, PluginRegistry *reg) {
         }
 
         if (hn < 0 || (size_t)hn >= sizeof(handler_buf)) {
-            fprintf(stderr, "[PLUGIN] Handler paht to long in %s\n", ent->d_name);
+            fprintf(stderr, "[PLUGIN] Handler path to long in %s\n", ent->d_name);
             cJSON_Delete(def);
             continue;
         }
