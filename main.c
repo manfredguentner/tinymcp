@@ -652,7 +652,7 @@ int main(int argc, char *argv[]) {
     switch (op) {
       case 'b':
         if (parse_size_arg(optarg, 1024, &g_cfg.max_body_bytes) != 0) {
-          fprintf(stderr, "Ungültiger Wert für -b (min. 1024): %s\n", optarg);
+          fprintf(stderr, "-b invalid value (min. 1024): %s\n", optarg);
           return 1;
         }
         break;
@@ -718,7 +718,7 @@ int main(int argc, char *argv[]) {
   sigaction(SIGTERM, &sa, NULL);
 
   if (load_plugins(g_cfg.base_dir, &g_reg) != 0) {
-    fprintf(stderr, "Fehler beim Laden der Plugins\n");
+    fprintf(stderr, "Failed to load plugins\n");
     free_plugins(&g_reg);
     return 1;
   }
@@ -738,7 +738,7 @@ int main(int argc, char *argv[]) {
   memset(&addr, 0, sizeof(addr));
   addr.sin_family = AF_INET;
   if (inet_pton(AF_INET, g_cfg.bind_ip, &addr.sin_addr) != 1) {
-    fprintf(stderr, "Invalid IPv4-Address für -i: %s\n", g_cfg.bind_ip);
+    fprintf(stderr, "-i Invalid IPv4-Address : %s\n", g_cfg.bind_ip);
     close(listen_fd);
     free_plugins(&g_reg);
     return 1;
